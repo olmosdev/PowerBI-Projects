@@ -10,4 +10,14 @@ El siguiente informe muestra los siguientes detalles:
 
 + Mapa: Se refleja el tamaño de la venta por pais de manera geografica.
 
-+ 
+
+
+Acciones ejecutadas:
+
++ Se eliminan valores nulos
+
++ Se eliminan columnas duplicadas
+
++ Se crea nueva columna con valores calculados
+
++ Se cambian tipos de datos en columnas
