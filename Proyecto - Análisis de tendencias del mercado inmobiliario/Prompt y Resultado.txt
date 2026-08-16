@@ -1,0 +1,141 @@
+=========================================== Prompt ===========================================
+
+A partir del siguiente código en lenguaje M (Power Query), quiero que mantengas toda la funcionalidad y añadas la funcionalidad adicional que te indico a continuación.
+Funcionalidad adicional: Modifica la columna loc_neigh para que el nombre de los barrios se corresponda con su versión extendida. También, añade después del nombre extendido de cada barrio el siguiente texto: ', Ames, Iowa, USA'.
+
+=== CODIGO M ACTUAL ===
+let
+  Origen = Csv.Document(File.Contents("C:\Users\Diego Olmos\Desktop\Curso Completo de Power BI Análisis de Datos Profesional\Course\Proyecto - Análisis de tendencias del mercado inmobiliario\ames+iowa+housing.csv"), [Delimiter = ",", Columns = 81, QuoteStyle = QuoteStyle.None]),
+  #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+  #"Tipo de columna cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"Id", Int64.Type}, {"MSSubClass", Int64.Type}, {"MSZoning", type text}, {"LotFrontage", type text}, {"LotArea", Int64.Type}, {"Street", type text}, {"Alley", type text}, {"LotShape", type text}, {"LandContour", type text}, {"Utilities", type text}, {"LotConfig", type text}, {"LandSlope", type text}, {"Neighborhood", type text}, {"Condition1", type text}, {"Condition2", type text}, {"BldgType", type text}, {"HouseStyle", type text}, {"OverallQual", Int64.Type}, {"OverallCond", Int64.Type}, {"YearBuilt", Int64.Type}, {"YearRemodAdd", Int64.Type}, {"RoofStyle", type text}, {"RoofMatl", type text}, {"Exterior1st", type text}, {"Exterior2nd", type text}, {"MasVnrType", type text}, {"MasVnrArea", Int64.Type}, {"ExterQual", type text}, {"ExterCond", type text}, {"Foundation", type text}, {"BsmtQual", type text}, {"BsmtCond", type text}, {"BsmtExposure", type text}, {"BsmtFinType1", type text}, {"BsmtFinSF1", Int64.Type}, {"BsmtFinType2", type text}, {"BsmtFinSF2", Int64.Type}, {"BsmtUnfSF", Int64.Type}, {"TotalBsmtSF", Int64.Type}, {"Heating", type text}, {"HeatingQC", type text}, {"CentralAir", type text}, {"Electrical", type text}, {"1stFlrSF", Int64.Type}, {"2ndFlrSF", Int64.Type}, {"LowQualFinSF", Int64.Type}, {"GrLivArea", Int64.Type}, {"BsmtFullBath", Int64.Type}, {"BsmtHalfBath", Int64.Type}, {"FullBath", Int64.Type}, {"HalfBath", Int64.Type}, {"BedroomAbvGr", Int64.Type}, {"KitchenAbvGr", Int64.Type}, {"KitchenQual", type text}, {"TotRmsAbvGrd", Int64.Type}, {"Functional", type text}, {"Fireplaces", Int64.Type}, {"FireplaceQu", type text}, {"GarageType", type text}, {"GarageYrBlt", type text}, {"GarageFinish", type text}, {"GarageCars", Int64.Type}, {"GarageArea", Int64.Type}, {"GarageQual", type text}, {"GarageCond", type text}, {"PavedDrive", type text}, {"WoodDeckSF", Int64.Type}, {"OpenPorchSF", Int64.Type}, {"EnclosedPorch", Int64.Type}, {"3SsnPorch", Int64.Type}, {"ScreenPorch", Int64.Type}, {"PoolArea", Int64.Type}, {"PoolQC", type text}, {"Fence", type text}, {"MiscFeature", type text}, {"MiscVal", Int64.Type}, {"MoSold", Int64.Type}, {"YrSold", Int64.Type}, {"SaleType", type text}, {"SaleCondition", type text}, {"SalePrice", Int64.Type}}, "es"),
+    #"Errores reemplazados" = Table.ReplaceErrorValues(#"Tipo de columna cambiado", {{"MasVnrArea", 0}}),
+    #"Fecha insertada" = Table.AddColumn(#"Errores reemplazados", "BuildingAge", each Date.From(Text.From([YearBuilt], "es-MX")), type date),
+    #"Antigüedad insertada" = Table.AddColumn(#"Fecha insertada", "Antigüedad", each Date.From(DateTime.LocalNow()) - [BuildingAge], type duration),
+    // Se combina columna MoSold y YrSold para crear la columna FechaVenta que contenga los datos unidos
+    FechaVenta = Table.AddColumn(#"Antigüedad insertada", "FechaVenta", each Text.Combine({Text.From([MoSold], "es-MX"), Text.From([YrSold], "es-MX")}, "-"), type text),
+    #"Tipo cambiado en FechaVenta" = Table.TransformColumnTypes(FechaVenta,{{"FechaVenta", type date}})
+in
+    #"Tipo cambiado en FechaVenta"
+=== FIN CODIGO M ACTUAL
+
+=== EQUIVALENCIA VERSIONES ===
+Blmngtn	Bloomington Heights
+           Blueste	Bluestem
+           BrDale	Briardale
+           BrkSide	Brookside
+           ClearCr	Clear Creek
+           CollgCr	College Creek
+           Crawfor	Crawford
+           Edwards	Edwards
+           Gilbert	Gilbert
+           IDOTRR	Iowa DOT y Ferrocarril
+           MeadowV	Meadow Village
+           Mitchel	Mitchell
+           Names	North Ames
+           NoRidge	Northridge
+           NPkVill	Northpark Villa
+           NridgHt	Northridge Heights
+           NWAmes	Northwest Ames
+           OldTown	Casco Antiguo
+           SWISU	Sur y Oeste de la Universidad Estatal de Iowa
+           Sawyer	Sawyer
+           SawyerW	Sawyer West
+           Somerst	Somerset
+           StoneBr	Stone Brook
+           Timber	Timberland
+           Veenker	Veenker
+=== FIN EQUIVALENCIA VERSIONES ===
+
+
+
+=========================================== Resultado ===========================================
+let
+    Origen = Csv.Document(File.Contents("C:\Users\Diego Olmos\Desktop\Curso Completo de Power BI Análisis de Datos Profesional\Course\Proyecto - Análisis de tendencias del mercado inmobiliario\ames+iowa+housing.csv"), [Delimiter = ",", Columns = 81, QuoteStyle = QuoteStyle.None]),
+    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+    #"Tipo de columna cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"Id", Int64.Type}, {"MSSubClass", Int64.Type}, {"MSZoning", type text}, {"LotFrontage", type text}, {"LotArea", Int64.Type}, {"Street", type text}, {"Alley", type text}, {"LotShape", type text}, {"LandContour", type text}, {"Utilities", type text}, {"LotConfig", type text}, {"LandSlope", type text}, {"Neighborhood", type text}, {"Condition1", type text}, {"Condition2", type text}, {"BldgType", type text}, {"HouseStyle", type text}, {"OverallQual", Int64.Type}, {"OverallCond", Int64.Type}, {"YearBuilt", Int64.Type}, {"YearRemodAdd", Int64.Type}, {"RoofStyle", type text}, {"RoofMatl", type text}, {"Exterior1st", type text}, {"Exterior2nd", type text}, {"MasVnrType", type text}, {"MasVnrArea", Int64.Type}, {"ExterQual", type text}, {"ExterCond", type text}, {"Foundation", type text}, {"BsmtQual", type text}, {"BsmtCond", type text}, {"BsmtExposure", type text}, {"BsmtFinType1", type text}, {"BsmtFinSF1", Int64.Type}, {"BsmtFinType2", type text}, {"BsmtFinSF2", Int64.Type}, {"BsmtUnfSF", Int64.Type}, {"TotalBsmtSF", Int64.Type}, {"Heating", type text}, {"HeatingQC", type text}, {"CentralAir", type text}, {"Electrical", type text}, {"1stFlrSF", Int64.Type}, {"2ndFlrSF", Int64.Type}, {"LowQualFinSF", Int64.Type}, {"GrLivArea", Int64.Type}, {"BsmtFullBath", Int64.Type}, {"BsmtHalfBath", Int64.Type}, {"FullBath", Int64.Type}, {"HalfBath", Int64.Type}, {"BedroomAbvGr", Int64.Type}, {"KitchenAbvGr", Int64.Type}, {"KitchenQual", type text}, {"TotRmsAbvGrd", Int64.Type}, {"Functional", type text}, {"Fireplaces", Int64.Type}, {"FireplaceQu", type text}, {"GarageType", type text}, {"GarageYrBlt", type text}, {"GarageFinish", type text}, {"GarageCars", Int64.Type}, {"GarageArea", Int64.Type}, {"GarageQual", type text}, {"GarageCond", type text}, {"PavedDrive", type text}, {"WoodDeckSF", Int64.Type}, {"OpenPorchSF", Int64.Type}, {"EnclosedPorch", Int64.Type}, {"3SsnPorch", Int64.Type}, {"ScreenPorch", Int64.Type}, {"PoolArea", Int64.Type}, {"PoolQC", type text}, {"Fence", type text}, {"MiscFeature", type text}, {"MiscVal", Int64.Type}, {"MoSold", Int64.Type}, {"YrSold", Int64.Type}, {"SaleType", type text}, {"SaleCondition", type text}, {"SalePrice", Int64.Type}}, "es"),
+    #"Errores reemplazados" = Table.ReplaceErrorValues(#"Tipo de columna cambiado", {{"MasVnrArea", 0}}),
+    #"Fecha insertada" = Table.AddColumn(#"Errores reemplazados", "BuildingAge", each Date.From(Text.From([YearBuilt], "es-MX")), type date),
+    #"Antigüedad insertada" = Table.AddColumn(#"Fecha insertada", "Antigüedad", each Date.From(DateTime.LocalNow()) - [BuildingAge], type duration),
+    // Se combina columna MoSold y YrSold para crear la columna FechaVenta que contenga los datos unidos
+    FechaVenta = Table.AddColumn(#"Antigüedad insertada", "FechaVenta", each Text.Combine({Text.From([MoSold], "es-MX"), Text.From([YrSold], "es-MX")}, "-"), type text),
+    #"Tipo cambiado en FechaVenta" = Table.TransformColumnTypes(FechaVenta,{{"FechaVenta", type date}}),
+
+    // Diccionario con la equivalencia de cada barrio
+    DiccionarioBarrios = [
+        Blmngtn = "Bloomington Heights",
+        Blueste = "Bluestem",
+        BrDale   = "Briardale",
+        BrkSide = "Brookside",
+        ClearCr = "Clear Creek",
+        CollgCr = "College Creek",
+        Crawfor = "Crawford",
+        Edwards = "Edwards",
+        Gilbert = "Gilbert",
+        IDOTRR  = "Iowa DOT y Ferrocarril",
+        MeadowV = "Meadow Village",
+        Mitchel = "Mitchell",
+        NAmes   = "North Ames",
+        Names   = "North Ames",
+        NoRidge = "Northridge",
+        NPkVill = "Northpark Villa",
+        NridgHt = "Northridge Heights",
+        NWAmes  = "Northwest Ames",
+        OldTown = "Casco Antiguo",
+        SWISU   = "Sur y Oeste de la Universidad Estatal de Iowa",
+        Sawyer  = "Sawyer",
+        SawyerW = "Sawyer West",
+        Somerst = "Somerset",
+        StoneBr = "Stone Brook",
+        Timber  = "Timberland",
+        Veenker = "Veenker"
+    ],
+
+    // Transformación e inserción de la columna loc_neigh
+    #"Columna loc_neigh agregada" = Table.AddColumn(#"Tipo cambiado en FechaVenta", "loc_neigh", each 
+        let 
+            nombreExtendido = Record.FieldOrDefault(DiccionarioBarrios, [Neighborhood], [Neighborhood])
+        in 
+            nombreExtendido & ", Ames, Iowa, USA", 
+        type text
+    )
+in
+    #"Columna loc_neigh agregada"
+=================================================================================================
+
+
+=========================================== Prompt extra para correccion de 2 barrios que estaban fuera de lowa ===========================================
+El barrio con el nombre Briardale y Mitchell me aparece fuera de Ames, lowa. Cual seria la direccion exacta de esos dos barrios en Ames?
+
+=========================================== Resultado ===========================================
+El desplazamiento en el mapa ocurre porque Bing Maps (el motor de geolocalización de Power BI) confunde Mitchell con la ciudad homónima de Mitchell, Iowa (ubicada al norte del estado) y no reconoce Briardale como un vecindario autónomo sin una referencia vial.
+
+Ubicaciones Exactas en Ames, Iowa
+
+Briardale (BrDale):
+
+Dirección / Referencia: Briardale Road, Ames, IA 50010
+
+Ubicación: Subdivisión residencial ubicada en el sector noreste de la ciudad (cerca de E 13th St).
+
+Mitchell (Mitchel):
+
+Dirección / Referencia: Mitchell Avenue, Ames, IA 50010
+
+Ubicación: Zona residencial ubicada en el sector sur de la ciudad (al sur de Lincoln Way, cerca de S 16th St).
+
+Solución en Power Query
+
+Para que Power BI reconozca correctamente la geolocalización dentro de la ciudad de Ames sin enviarlos fuera, agrega la referencia de calle (Rd / Ave) o el código postal (50010) en tu diccionario M:
+
+Fragmento de código
+// Actualiza únicamente estas dos líneas dentro de tu diccionario:
+BrDale  = "Briardale Rd",
+Mitchel = "Mitchell Ave",
+Con este ajuste, la concatenación generará "Briardale Rd, Ames, Iowa, USA" y "Mitchell Ave, Ames, Iowa, USA", lo que obligará a Bing Maps a colocar los puntos dentro del municipio de Ames.
+
+
+NOTA: Solo agregamos en esas 2 ubicaciones un codigo apostal ", IA 50010". Siendo:
+Briardale, IA 50010
+Mitchell, IA 50010
+=================================================================================================
+

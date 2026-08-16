@@ -25,5 +25,3 @@ Acciones realizadas:
 + Se genera una consulta combianda sobre la tabla Presupuesto. En dicha consulta se trabaja con la tabla Presupuesto y Region_Oeste tomando como referencia la columna Fecha. El Tipo de Combinacion es Externa Completa (se toman todas las columnas de ambas tablas). De esta manera se logran unir las columnas trabajadas de la columna Presupuesto y se extiende con la columna Region_Oeste.TotalVentasOeste
 
 Lo anterior nos permite obtener como resultado un informe donde podemos observar las ventas de productos agrupados por categorias y subcategorias (por la naturaleza de los datos originales) con su respectiva fecha, asi como la suma total de las ventas por cada fecha y la cantidad de ventas por cada fecha.
-
-

@@ -1,0 +1,95 @@
+A partir del siguiente código en lenguaje M (Power Query), quiero que mantengas toda la funcionalidad y añadas la funcionalidad adicional que te indico a continuación.
+Funcionalidad adicional: Modifica la columna 'loc_neigh' (tal cual comienza y termina con comilla simple) para que el nombre de los barrios se corresponda con su versión extendida. También, añade después del nombre extendido de cada barrio el siguiente texto: ', Ames, Iowa, USA'.
+
+-------------- CODIGO M ACTUAL --------------
+let
+  Origen = Csv.Document(File.Contents("C:\Users\Diego Olmos\Desktop\Curso Completo de Power BI Análisis de Datos Profesional\Course\Proyecto - Análisis de tendencias del mercado inmobiliario\ames+iowa+housing+locs.csv"), [Delimiter = ",", Columns = 82, QuoteStyle = QuoteStyle.None]),
+  #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+    #"Tipo cambiado con configuración regional" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"'Longitude'", type number}}, "es-MX"),
+    #"Tipo cambiado" = Table.TransformColumnTypes(#"Tipo cambiado con configuración regional",{{"'Longitude'", type number}, {"'Latitude'", type number}}),
+    #"Tipo cambiado con configuración regional1" = Table.TransformColumnTypes(#"Tipo cambiado", {{"'Latitude'", type number}}, "es-MX"),
+    #"Tipo cambiado1" = Table.TransformColumnTypes(#"Tipo cambiado con configuración regional1",{{"'Gr_Liv_Area'", Int64.Type}}),
+    #"Columna duplicada" = Table.DuplicateColumn(#"Tipo cambiado1", "'Neighborhood'", "'Neighborhood' - Copia"),
+    #"Columnas con nombre cambiado" = Table.RenameColumns(#"Columna duplicada",{{"'Neighborhood' - Copia", "'loc_neigh'"}})
+in
+    #"Columnas con nombre cambiado"
+-------------- FIN CODIGO M ACTUAL --------------
+
+=== EQUIVALENCIA VERSIONES ===
+Blmngtn	Bloomington Heights
+           Blueste	Bluestem
+           BrDale	Briardale, IA 50010
+           BrkSide	Brookside
+           ClearCr	Clear Creek
+           CollgCr	College Creek
+           Crawfor	Crawford
+           Edwards	Edwards
+           Gilbert	Gilbert
+           IDOTRR	Iowa DOT y Ferrocarril
+           MeadowV	Meadow Village
+           Mitchel	Mitchell, IA 50010
+           Names	North Ames
+           NoRidge	Northridge
+           NPkVill	Northpark Villa
+           NridgHt	Northridge Heights
+           NWAmes	Northwest Ames
+           OldTown	Casco Antiguo
+           SWISU	Sur y Oeste de la Universidad Estatal de Iowa
+           Sawyer	Sawyer
+           SawyerW	Sawyer West
+           Somerst	Somerset
+           StoneBr	Stone Brook
+           Timber	Timberland
+           Veenker	Veenker
+=== FIN EQUIVALENCIA VERSIONES ===
+
+
+=========================================== Resultado ===========================================
+let
+    Origen = Csv.Document(File.Contents("C:\Users\Diego Olmos\Desktop\Curso Completo de Power BI Análisis de Datos Profesional\Course\Proyecto - Análisis de tendencias del mercado inmobiliario\ames+iowa+housing+locs.csv"), [Delimiter = ",", Columns = 82, QuoteStyle = QuoteStyle.None]),
+    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+    #"Tipo cambiado con configuración regional" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"'Longitude'", type number}}, "es-MX"),
+    #"Tipo cambiado" = Table.TransformColumnTypes(#"Tipo cambiado con configuración regional",{{"'Longitude'", type number}, {"'Latitude'", type number}}),
+    #"Tipo cambiado con configuración regional1" = Table.TransformColumnTypes(#"Tipo cambiado", {{"'Latitude'", type number}}, "es-MX"),
+    #"Tipo cambiado1" = Table.TransformColumnTypes(#"Tipo cambiado con configuración regional1",{{"'Gr_Liv_Area'", Int64.Type}}),
+    #"Columna duplicada" = Table.DuplicateColumn(#"Tipo cambiado1", "'Neighborhood'", "'Neighborhood' - Copia"),
+    #"Columnas con nombre cambiado" = Table.RenameColumns(#"Columna duplicada",{{"'Neighborhood' - Copia", "'loc_neigh'"}}),
+
+    // Diccionario con las equivalencias extendidas
+    DiccionarioBarrios = [
+        Blmngtn = "Bloomington Heights",
+        Blueste = "Bluestem",
+        BrDale  = "Briardale, IA 50010",
+        BrkSide = "Brookside",
+        ClearCr = "Clear Creek",
+        CollgCr = "College Creek",
+        Crawfor = "Crawford",
+        Edwards = "Edwards",
+        Gilbert = "Gilbert",
+        IDOTRR  = "Iowa DOT y Ferrocarril",
+        MeadowV = "Meadow Village",
+        Mitchel = "Mitchell, IA 50010",
+        NAmes   = "North Ames",
+        Names   = "North Ames",
+        NoRidge = "Northridge",
+        NPkVill = "Northpark Villa",
+        NridgHt = "Northridge Heights",
+        NWAmes  = "Northwest Ames",
+        OldTown = "Casco Antiguo",
+        SWISU   = "Sur y Oeste de la Universidad Estatal de Iowa",
+        Sawyer  = "Sawyer",
+        SawyerW = "Sawyer West",
+        Somerst = "Somerset",
+        StoneBr = "Stone Brook",
+        Timber  = "Timberland",
+        Veenker = "Veenker"
+    ],
+
+    // Transformación de la columna ''loc_neigh''
+    #"Barrios Transformados" = Table.TransformColumns(#"Columnas con nombre cambiado", {
+        {"'loc_neigh'", each Record.FieldOrDefault(DiccionarioBarrios, Text.Trim(Text.From(_), "'"), Text.From(_)) & ", Ames, Iowa, USA", type text}
+    })
+in
+    #"Barrios Transformados"
+=================================================================================================
+
